@@ -1,3 +1,5 @@
+> Исторические учебные примеры. Актуальное поведение описано в [README](README.md).
+
 Отличный запрос. Вот полный **playbook** — как начать проект с нуля, какие решения принимать и какие сниппеты использовать для каждой типовой задачи.
 
 ---
@@ -48,10 +50,10 @@ npm install -D \
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://my-site.ru",          // поменять
+  site: "https://my-site.ru", // поменять
   trailingSlash: "never",
   build: { format: "directory" },
-  prefetch: true,                       // для View Transitions
+  prefetch: true, // для View Transitions
   experimental: { clientPrerender: true },
 });
 ```
@@ -76,6 +78,7 @@ mkdir -p src/{assets/images,components/icons,data,layouts,styles}
 ```
 
 Итог:
+
 ```
 src/
 ├── assets/images/     # сюда класть ВСЕ изображения
@@ -108,7 +111,7 @@ export const SITE = {
   author: "Имя",
   contacts: {
     phone: "+7 800 555-86-28",
-    phoneClean: "+78005558628",         // для href="tel:"
+    phoneClean: "+78005558628", // для href="tel:"
     email: "info@example.ru",
     address: "Адрес",
   },
@@ -118,6 +121,7 @@ export const SITE = {
 ### Шаг 5: Создать BaseLayout.astro
 
 Скопировать из этого проекта как шаблон. Добавить:
+
 - SEO/OG мета
 - Preload шрифтов
 - Skip link
@@ -135,7 +139,7 @@ export const SITE = {
 
 Когда: **любая картинка, которая должна быть оптимизирована (WebP, lazy, responsive)**
 
-```astro
+```text
 ---
 import { Image } from "astro:assets";
 import hero from "@assets/images/hero.jpg";
@@ -161,7 +165,7 @@ import hero from "@assets/images/hero.jpg";
 
 Когда: **нужен background-image на блоке/секции**
 
-```astro
+```text
 ---
 import { getImage } from "astro:assets";
 import bgImage from "@assets/images/section-bg.jpg";
@@ -175,7 +179,7 @@ const optimizedBg = await getImage({ src: bgImage });
 
 Если фон на `<main>` — передать через проп в BaseLayout:
 
-```astro
+```text
 ---
 // В page: index.astro
 const optimizedBg = await getImage({ src: bgImage });
@@ -183,7 +187,7 @@ const optimizedBg = await getImage({ src: bgImage });
 <BaseLayout mainClass="main-index" mainBackground={optimizedBg.src}>
 ```
 
-```astro
+```text
 ---
 // В BaseLayout.astro (уже готово)
 <main
@@ -201,7 +205,8 @@ const optimizedBg = await getImage({ src: bgImage });
 ```
 
 **🚫 Не делай так:**
-```astro
+
+```text
 <!-- НЕ РАБОТАЕТ — Astro не интерполирует JS в <style> -->
 <style is:inline>
   .main-index {
@@ -222,7 +227,7 @@ const optimizedBg = await getImage({ src: bgImage });
 
 Создать файл `src/components/icons/TelegramIcon.astro`:
 
-```astro
+```text
 ---
 export interface Props {
   size?: number;
@@ -245,7 +250,7 @@ const { size = 16 } = Astro.props;
 
 Использовать:
 
-```astro
+```text
 <TelegramIcon size={20} />
 ```
 
@@ -254,7 +259,7 @@ const { size = 16 } = Astro.props;
 ✅ Tree-shaking — в бандл попадут только использованные иконки.  
 ✅ Если иконки однотипные — сделать `NavIcon.astro`-диспетчер:
 
-```astro
+```text
 ---
 import SearchIcon from "./icons/SearchIcon.astro";
 import CartIcon from "./icons/CartIcon.astro";
@@ -272,7 +277,7 @@ const { name, size = 16 } = Astro.props;
 
 ### 🔹 Иконки соцсетей в футере (сложнее)
 
-```astro
+```text
 <footer>
   <ul class="social-list">
     <li>
@@ -291,7 +296,7 @@ const { name, size = 16 } = Astro.props;
 
 ### 🔹 Форма с валидацией
 
-```astro
+```text
 <form class="my-form" novalidate>
   <div class="field-group">
     <label for="phone">Телефон</label>
@@ -313,7 +318,7 @@ const { name, size = 16 } = Astro.props;
 ✅ `novalidate` — отключает браузерную валидацию (чтобы кастомная работала).  
 ✅ `aria-live="polite"` — screen reader прочитает сообщение.  
 ✅ Всегда показывать: loading → success/error.  
-✅ Маска телефона делается через `input` event + регулярки.  
+✅ Маска телефона делается через `input` event + регулярки.
 
 **Когда выносить в компонент:** если форма сложная (>100 строк скрипта) или повторяется на нескольких страницах. Если простая — можно прямо в странице.
 
@@ -325,7 +330,7 @@ const { name, size = 16 } = Astro.props;
 npm install embla-carousel
 ```
 
-```astro
+```text
 <div class="slider__viewport">
   <div class="slider__container">
     {items.map((item) => (
@@ -368,7 +373,7 @@ npm install embla-carousel
 
 ### 🔹 Модальное окно
 
-```astro
+```text
 <div class="modal-container modal-container--closed" id="my-modal" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <button class="modal-close" data-modal-close>
@@ -431,7 +436,7 @@ export { SERVICES } from "./services";
 export type { Service } from "./services";
 ```
 
-```astro
+```text
 ---
 import { SERVICES } from "@data/services";
 ---
@@ -450,7 +455,7 @@ import { SERVICES } from "@data/services";
 
 Компонент не знает, где будет использоваться. Даём родителю контроль через `var()`:
 
-```astro
+```text
 ---
 <!-- Parent -->
 <div class="index-columns" style="--card-width: 390px">
@@ -472,7 +477,7 @@ import { SERVICES } from "@data/services";
 
 ### 🔹 View Transitions (SPA-навигация)
 
-```astro
+```text
 ---
 // astro.config.mjs
 import { defineConfig } from "astro/config";
@@ -491,7 +496,7 @@ import ClientRouter from "astro/components/ClientRouter.astro";
 
 ### 🔹 404 страница
 
-```astro
+```text
 ---
 // src/pages/404.astro
 import BaseLayout from "@layouts/BaseLayout.astro";
@@ -511,7 +516,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 
 ### 🔹 Карточка товара с оптимизированным изображением
 
-```astro
+```text
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -537,7 +542,7 @@ const { name, price, image } = Astro.props;
 
 **Как передать данные:**
 
-```astro
+```text
 ---
 import cat1 from "@assets/images/catalog/1.jpg";
 import { PRODUCTS } from "@data/catalog";
@@ -554,9 +559,7 @@ import { PRODUCTS } from "@data/catalog";
 ```ts
 import img1 from "@assets/images/catalog/1.jpg";
 
-export const PRODUCTS = [
-  { id: "1", name: "...", price: 744, image: img1 },
-];
+export const PRODUCTS = [{ id: "1", name: "...", price: 744, image: img1 }];
 ```
 
 Тогда `<Image src={product.image}>` — напрямую.
@@ -568,6 +571,7 @@ export const PRODUCTS = [
 Когда проект готов, пройди по списку:
 
 ### Код
+
 - [ ] TypeScript strict mode, нет `any`, нет ошибок `astro check`
 - [ ] Все данные в `src/data/`, а не в разметке
 - [ ] Все изображения в `src/assets/`, используются через `<Image />` или `getImage()`
@@ -575,6 +579,7 @@ export const PRODUCTS = [
 - [ ] Нет JS-бандла на страницах без интерактива (проверить в Network DevTools)
 
 ### Доступность (a11y)
+
 - [ ] Skip link (`<a href="#main-content">`)
 - [ ] `aria-label` на иконках
 - [ ] `aria-hidden="true"` на декоративных SVG
@@ -584,6 +589,7 @@ export const PRODUCTS = [
 - [ ] Focus management (Escape закрывает модалку)
 
 ### SEO
+
 - [ ] `<title>` на каждой странице
 - [ ] `<meta name="description">`
 - [ ] Open Graph: `og:title`, `og:description`, `og:image`, `og:url`
@@ -592,6 +598,7 @@ export const PRODUCTS = [
 - [ ] 404 страница
 
 ### Performance
+
 - [ ] WebP для всех изображений (Astro делает сам)
 - [ ] `loading="lazy"` для изображений ниже «первого экрана»
 - [ ] `fetchpriority="high"` для LCP-изображения (если нужно)
@@ -600,12 +607,14 @@ export const PRODUCTS = [
 - [ ] Build: `npx astro build` без ошибок
 
 ### Код-стайл
+
 - [ ] ESLint — без ошибок
 - [ ] Stylelint — без ошибок (BEM, no `!important`, max nesting)
 - [ ] Prettier — отформатировано
 - [ ] BEM-именование классов везде
 
 ### Последние проверки
+
 - [ ] `npx astro check` — 0 errors
 - [ ] `npm run build` — успешно
 - [ ] `npx serve dist` — открыть в браузере, проверить все страницы
@@ -616,21 +625,21 @@ export const PRODUCTS = [
 
 ## 4. Roadmap принятия решений (что выбрать)
 
-| Задача | Выбор | Почему |
-|--------|-------|--------|
-| Изображение | `<Image />` из `src/assets/` | WebP, lazy, cache-busting |
-| Фон | `getImage()` + inline `style` | Только так работает оптимизация |
-| Иконка | SVG-компонент в `src/components/icons/` | Переиспользование, tree-shaking, `fill="currentColor"` |
-| Карусель | Embla Carousel (12KB) | Легче Swiper в 10 раз |
-| Модалка | Vanilla JS, 30 строк | Не нужна библиотека |
-| Форма с валидацией | Vanilla JS, `novalidate`, `aria-live` | Проще и легче любой библиотеки |
-| Данные | `src/data/` с интерфейсами | Замена на CMS = замена импорта |
-| Стили | Scoped `<style>` + BEM + CSS vars | Изоляция, нет конфликтов |
-| Интерактив | `<script>` без фреймворка | 0 KB JS на статичных страницах |
-| SPA-навигация | `<ClientRouter />` | Бесплатно из коробки Astro |
-| Хостинг | Cloudflare Pages / Netlify / Vercel | Бесплатный статический хостинг |
-| Адаптер для API | `@astrojs/netlify` или `@astrojs/vercel` | Когда понадобятся серверные роуты |
+| Задача             | Выбор                                    | Почему                                                 |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------ |
+| Изображение        | `<Image />` из `src/assets/`             | WebP, lazy, cache-busting                              |
+| Фон                | `getImage()` + inline `style`            | Только так работает оптимизация                        |
+| Иконка             | SVG-компонент в `src/components/icons/`  | Переиспользование, tree-shaking, `fill="currentColor"` |
+| Карусель           | Embla Carousel (12KB)                    | Легче Swiper в 10 раз                                  |
+| Модалка            | Vanilla JS, 30 строк                     | Не нужна библиотека                                    |
+| Форма с валидацией | Vanilla JS, `novalidate`, `aria-live`    | Проще и легче любой библиотеки                         |
+| Данные             | `src/data/` с интерфейсами               | Замена на CMS = замена импорта                         |
+| Стили              | Scoped `<style>` + BEM + CSS vars        | Изоляция, нет конфликтов                               |
+| Интерактив         | `<script>` без фреймворка                | 0 KB JS на статичных страницах                         |
+| SPA-навигация      | `<ClientRouter />`                       | Бесплатно из коробки Astro                             |
+| Хостинг            | Cloudflare Pages / Netlify / Vercel      | Бесплатный статический хостинг                         |
+| Адаптер для API    | `@astrojs/netlify` или `@astrojs/vercel` | Когда понадобятся серверные роуты                      |
 
 ---
 
-**Главный принцип всего этого подхода:** *не тащить лишнего*. Если задача решается 30 строками нативного JS — не ставь React. Если изображение можно оптимизировать одной строчкой `<Image />` — не оставляй `public/`. Каждое решение в этой таблице — минимально достаточное для продакшена и максимально простое для поддержки.
+**Главный принцип всего этого подхода:** _не тащить лишнего_. Если задача решается 30 строками нативного JS — не ставь React. Если изображение можно оптимизировать одной строчкой `<Image />` — не оставляй `public/`. Каждое решение в этой таблице — минимально достаточное для продакшена и максимально простое для поддержки.

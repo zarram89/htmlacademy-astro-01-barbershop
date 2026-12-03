@@ -1,8 +1,11 @@
+> Исторические заметки об исходной реализации. Актуальное поведение описано в [README](README.md).
+
 Итоговое саммари
 
 ### Сравнение с референсом (HTML/CSS → Astro)
 
 #### Что полностью совпадает:
+
 - **Шапка/Навигация** — идентичная структура, активные состояния
 - **Преимущества** — data-driven, идентичный CSS
 - **Услуги** — data-driven, dotted-разделитель через `::before`
@@ -13,20 +16,21 @@
 
 #### Что сделано ЛУЧШЕ в Astro (production-level улучшения):
 
-| Компонент | Референс | Astro |
-|-----------|----------|-------|
-| **Галерея** | Статичные кнопки без JS | **Embla Carousel** — рабочий слайдер, клавиатура, dots |
-| **Форма записи** | `type="text"`, тултипы, без валидации | `type="date/time/tel"`, **маска телефона**, **валидация**, **loading/success/error** стейты |
-| **Модалка** | CSS-класс без JS | **Рабочий toggle**, Escape/оверлей, `aria-hidden` |
-| **Изображения** | Простые JPG | **WebP через `<Image />`**, `loading="lazy"`, `getImage()` для фона |
-| **Шрифты** | Без preload | **Preload** woff2, `font-display: swap` |
-| **Контент** | Жёстко в HTML | **Data-слой** (`src/data/`) — типизированный, переиспользуемый |
-| **CSS** | Единый `styles.css` | **Scoped styles** + BEM + CSS-переменные |
-| **Доступность** | Минимум | Skip link, aria-labels, aria-hidden, aria-live |
-| **404** | Нет | **Кастомная страница** |
-| **View Transitions** | Нет | **ClientRouter** — SPA-навигация |
+| Компонент            | Референс                              | Astro                                                                                       |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Галерея**          | Статичные кнопки без JS               | **Embla Carousel** — рабочий слайдер, клавиатура, dots                                      |
+| **Форма записи**     | `type="text"`, тултипы, без валидации | `type="date/time/tel"`, **маска телефона**, **валидация**, **loading/success/error** стейты |
+| **Модалка**          | CSS-класс без JS                      | **Рабочий toggle**, Escape/оверлей, `aria-hidden`                                           |
+| **Изображения**      | Простые JPG                           | **WebP через `<Image />`**, `loading="lazy"`, `getImage()` для фона                         |
+| **Шрифты**           | Без preload                           | **Preload** woff2, `font-display: swap`                                                     |
+| **Контент**          | Жёстко в HTML                         | **Data-слой** (`src/data/`) — типизированный, переиспользуемый                              |
+| **CSS**              | Единый `styles.css`                   | **Scoped styles** + BEM + CSS-переменные                                                    |
+| **Доступность**      | Минимум                               | Skip link, aria-labels, aria-hidden, aria-live                                              |
+| **404**              | Нет                                   | **Кастомная страница**                                                                      |
+| **View Transitions** | Нет                                   | **ClientRouter** — SPA-навигация                                                            |
 
 #### 3 мелких отличия (сознательные улучшения):
+
 1. **Кнопка рассылки** — в референсе `background-image: url(arrow-tail-right.svg)`, в Astro inline SVG (лучше для accessibility и контроля цвета)
 2. **Сетка формы записи** — в референсе `114px 74px 208px`, в Astro `1fr 1fr` (чище, удобнее для мобильных в будущем)
 3. **Соц-иконки в футере** — в референсе `background-image`, в Astro отдельные SVG-компоненты (переиспользуемые, типизированные)
@@ -86,7 +90,8 @@ export const SERVICES: Service[] = [
 ```
 
 В шаблоне Astro:
-```astro
+
+```text
 {SERVICES.map((item) => (
   <li>{item.name} — {item.price} ₽</li>
 ))}
@@ -100,7 +105,7 @@ export const SERVICES: Service[] = [
 
 #### 3. Image Optimization (все изображения → WebP)
 
-```astro
+```text
 ---
 import { Image, getImage } from "astro:assets";
 import heroImg from "@assets/images/hero.jpg";
@@ -120,15 +125,17 @@ const optimizedBg = await getImage({ src: bgImg });
 **Почему круто:** Astro сам генерирует WebP, добавляет хэши в URL (cache-busting), оптимизирует размер. Lazy-loading из коробки.
 
 **Как переиспользовать:**
+
 - Изображения в `src/assets/images/` (не в `public/`!)
 - Импорт через `@assets/images/...`
 - `<Image />` для прямых изображений
 - `getImage()` + inline `style` для фонов
+
 ---
 
 #### 4. Layout с SEO и микроменеджментом пропсов
 
-```astro
+```text
 ---
 export interface Props {
   title?: string;
@@ -171,10 +178,10 @@ const { title = SITE.title, ... } = Astro.props;
 
 Все интерактивные элементы — нативно, без фреймворков:
 
-```astro
+```text
 <script>
   import EmblaCarousel from "embla-carousel";
-  
+
   const embla = EmblaCarousel(viewport, { loop: true });
   prevBtn.addEventListener("click", () => embla.scrollPrev());
   nextBtn.addEventListener("click", () => embla.scrollNext());
@@ -182,6 +189,7 @@ const { title = SITE.title, ... } = Astro.props;
 ```
 
 **Почему круто:**
+
 - Нет бандла React/Vue — **0 байт JS** на страницах без интерактива
 - Embla Carousel — 12KB, легче любой альтернативы
 - Скрипты выполняются только на странице, где есть компонент
@@ -192,7 +200,7 @@ const { title = SITE.title, ... } = Astro.props;
 
 #### 6. View Transitions (SPA-навигация)
 
-```astro
+```text
 ---
 // astro.config.mjs
 import { defineConfig } from "astro/config";
@@ -213,7 +221,7 @@ import ClientRouter from "astro/components/ClientRouter.astro";
 
 Компоненты не знают, где будут использованы. Размеры передаются через CSS-переменные:
 
-```astro
+```text
 <!-- В parent'е -->
 <div style="--gallery-width: 390px; --gallery-title-align: left;">
   <Gallery />
@@ -238,7 +246,7 @@ import ClientRouter from "astro/components/ClientRouter.astro";
 
 #### 8. Иконки как Astro-компоненты (атомарные SVG)
 
-```astro
+```text
 ---
 <!-- src/components/icons/TelegramIcon.astro -->
 export interface Props {
@@ -254,6 +262,7 @@ const { size = 16 } = Astro.props;
 ```
 
 **Почему круто:**
+
 - Иконка — это компонент с типизированными пропсами
 - `fill="currentColor"` — цвет наследуется от родителя
 - Tree-shaking: в бандл попадают только используемые иконки
@@ -271,7 +280,7 @@ const { size = 16 } = Astro.props;
       "@components/*": ["src/components/*"],
       "@data/*": ["src/data/*"],
       "@styles/*": ["src/styles/*"],
-      "@assets/*": ["src/assets/*"],
+      "@assets/*": ["src/assets/*"]
     }
   }
 }
@@ -302,6 +311,7 @@ const { size = 16 } = Astro.props;
 **«Костылей» нет.** Весь код написан для статической генерации с минимальным JS-бандлом, типизирован, разделён на компоненты и data-слой. Это уровень сильного middle.
 
 Если хочешь — могу:
+
 - Сделать адаптивную версию (сейчас фиксированная 940px)
 - Настроить `@astrojs/netlify`/`@astrojs/vercel` для серверных API-роутов вместо имитации отправки
 - Создать `ProductCard.astro` как отдельный компонент (сейчас товары рендерятся прямо в `catalog.astro`)
