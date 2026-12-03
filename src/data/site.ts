@@ -23,7 +23,7 @@ export const SITE = {
   title: "Барбершоп «Бородинский»",
   description:
     "Барбершоп «Бородинский» — это профессиональное мужское пространство в центре города. Стрижки, бритьё, уход за бородой и усами.",
-  url: "https://barbershop.ru",
+  url: "https://scintillating-bonbon-0fa57e.netlify.app",
   lang: "ru",
   author: "HTML Academy",
   contacts: {
