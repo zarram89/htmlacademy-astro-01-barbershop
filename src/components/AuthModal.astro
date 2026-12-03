@@ -1,125 +1,126 @@
----
-import CloseIcon from "@components/icons/CloseIcon.astro";
----
+<dialog
+  class="modal"
+  id="auth-modal"
+  aria-labelledby="modal-auth-title"
+  aria-describedby="auth-note"
+>
+  <button class="modal-close-button" type="button" data-modal-close>
+    <img src="/images/close.svg" width="14" height="14" alt="" />
+    <span class="visually-hidden">Закрыть</span>
+  </button>
 
-<div class="modal-container modal-container--closed" id="auth-modal" aria-hidden="true">
-  <div class="modal modal-auth" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
-    <button class="modal-close-button" type="button" data-modal-close>
-      <CloseIcon size={16} />
-      <span class="visually-hidden">Закрыть</span>
-    </button>
+  <section class="modal-content">
+    <h2 class="modal-title" id="modal-auth-title">Личный кабинет</h2>
 
-    <section class="modal-content">
-      <h2 class="modal-title" id="modal-auth-title">Личный кабинет</h2>
+    <p class="auth-note" id="auth-note">Демо входа. Используйте вымышленные данные.</p>
+    <form class="auth-form" method="dialog" autocomplete="off">
+      <p class="field-group">
+        <label class="visually-hidden" for="auth-login">Логин</label>
+        <input
+          class="auth-form-field field"
+          type="text"
+          id="auth-login"
+          placeholder="Логин"
+          required
+          autofocus
+        />
+      </p>
 
-      <form class="auth-form" action="https://echo.htmlacademy.ru/" method="post" novalidate>
-        <p class="field-group">
-          <label class="visually-hidden" for="auth-login">Логин</label>
-          <input
-            class="auth-form-field field"
-            type="text"
-            id="auth-login"
-            name="auth-login"
-            placeholder="Логин"
-            autocomplete="username"
-          />
-        </p>
+      <p class="field-group">
+        <label class="visually-hidden" for="auth-password">Пароль</label>
+        <input
+          class="auth-form-field field"
+          type="password"
+          id="auth-password"
+          placeholder="Пароль"
+          autocomplete="off"
+          required
+        />
+      </p>
 
-        <p class="field-group">
-          <label class="visually-hidden" for="auth-password">Пароль</label>
-          <input
-            class="auth-form-field field"
-            type="password"
-            id="auth-password"
-            name="auth-password"
-            placeholder="Пароль"
-            autocomplete="current-password"
-          />
-        </p>
+      <p class="auth-form-user-options field-group">
+        <label class="auth-form-checkbox">
+          <input type="checkbox" />
+          <span>Запомнить меня</span>
+        </label>
+        <span class="auth-form-recovery" aria-disabled="true">Забыл пароль</span>
+      </p>
 
-        <p class="auth-form-user-options field-group">
-          <label class="auth-form-checkbox control">
-            <input class="visually-hidden control-input" type="checkbox" name="remember" />
-            <span class="control-mark"></span>
-            <span class="control-label">Запомнить меня</span>
-          </label>
-          <a class="auth-form-recovery" href="#">Забыл пароль</a>
-        </p>
-
-        <button class="button auth-form-button" type="submit">Войти</button>
-        <a class="button button-feedback auth-form-register" href="#">Регистрация</a>
-      </form>
-    </section>
-  </div>
-</div>
+      <button class="button auth-form-button" type="submit">Войти</button>
+      <span class="button button-feedback auth-form-register" aria-disabled="true">Регистрация</span
+      >
+      <p class="auth-status" role="status"></p>
+    </form>
+  </section>
+</dialog>
 
 <script>
-  (function () {
-    const modal = document.getElementById("auth-modal");
-    if (!modal) return;
+  const modal = document.querySelector<HTMLDialogElement>("#auth-modal");
+  const trigger = document.querySelector<HTMLButtonElement>('[aria-controls="auth-modal"]');
+  const close = modal?.querySelector<HTMLButtonElement>("[data-modal-close]");
+  const form = modal?.querySelector<HTMLFormElement>(".auth-form");
+  const status = modal?.querySelector<HTMLElement>(".auth-status");
 
-    const trigger = document.querySelector<HTMLAnchorElement>(
-      '.navigation-link-login, [href="#"].navigation-link:has(.navigation-icon)',
-    );
-    const closeBtn = modal.querySelector<HTMLButtonElement>("[data-modal-close]");
-    const overlay = modal;
-
-    function open() {
-      if (!modal) return;
-      modal.classList.remove("modal-container--closed");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    }
-
-    function close() {
-      if (!modal) return;
-      modal.classList.add("modal-container--closed");
-      modal.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-    }
-
-    trigger?.addEventListener("click", function (e: Event) {
-      e.preventDefault();
-      open();
+  if (modal && trigger && close && form && status) {
+    trigger.addEventListener("click", () => modal.showModal());
+    close.addEventListener("click", () => modal.close());
+    modal.addEventListener("click", (event) => {
+      if (event.target !== modal) return;
+      const { left, top, right, bottom } = modal.getBoundingClientRect();
+      if (
+        event.clientX < left ||
+        event.clientX > right ||
+        event.clientY < top ||
+        event.clientY > bottom
+      ) {
+        modal.close();
+      }
     });
-
-    closeBtn?.addEventListener("click", close);
-
-    overlay.addEventListener("click", function (e: Event) {
-      if (e.target === overlay) close();
+    modal.addEventListener("close", () => {
+      form.reset();
+      status.textContent = "";
+      trigger.focus();
     });
-
-    document.addEventListener("keydown", function (e: KeyboardEvent) {
-      if (e.key === "Escape") close();
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.reset();
+      status.textContent = "Поля проверены. Вход не выполнен.";
     });
-  })();
+    trigger.disabled = false;
+  }
 </script>
 
 <style>
-  .modal-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: flex;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-    z-index: 100;
-  }
-
-  .modal-container--closed {
-    display: none;
-  }
-
   .modal {
-    position: relative;
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
     margin: auto;
     padding: 40px;
+    border: 0;
+    color: #242424;
     background-color: #ffffff;
   }
 
-  .modal-auth {
-    width: 360px;
+  .modal::backdrop {
+    background-color: rgb(36 36 36 / 80%);
+  }
+
+  .modal-content {
+    position: relative;
+  }
+
+  .auth-note,
+  .auth-status {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .auth-note {
+    margin-bottom: 12px;
+  }
+
+  .auth-status:not(:empty) {
+    margin-top: 8px;
   }
 
   .modal-close-button {
@@ -138,12 +139,12 @@ import CloseIcon from "@components/icons/CloseIcon.astro";
   }
 
   .modal-close-button:hover {
-    color: #af7842;
+    background-color: #f2f2f2;
   }
 
   .modal-title {
     margin: 0;
-    margin-bottom: 24px;
+    margin-bottom: 4px;
     font-family: var(--font-family-heading);
     font-size: 32px;
     line-height: 35px;
@@ -168,13 +169,23 @@ import CloseIcon from "@components/icons/CloseIcon.astro";
 
   .auth-form-user-options {
     display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
     font-weight: 400;
   }
 
-  .auth-form-user-options .control-label {
-    font-weight: 400;
+  .auth-form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .auth-form-checkbox input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #242424;
   }
 
   .auth-form-recovery {
@@ -186,11 +197,12 @@ import CloseIcon from "@components/icons/CloseIcon.astro";
 
   .auth-form-button {
     width: 100%;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
   }
 
   .auth-form-register {
     width: 100%;
+    pointer-events: none;
     text-align: center;
   }
 </style>

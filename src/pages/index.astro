@@ -7,11 +7,15 @@ import { SITE } from "@data/site";
 import Gallery from "@components/Gallery.astro";
 import AppointmentForm from "@components/AppointmentForm.astro";
 import indexBg from "@assets/images/index-bg.jpg";
+import indexBgWide from "@assets/images/index-bg-wide.webp";
 
 const optimizedBg = await getImage({ src: indexBg });
 ---
 
-<BaseLayout mainClass="main-index" mainBackground={optimizedBg.src}>
+<BaseLayout
+  mainClass="main-index"
+  mainBackground={{ standard: optimizedBg.src, wide: indexBgWide.src }}
+>
   <div class="page-container">
     <h1 class="visually-hidden">Барбершоп «Бородинский»</h1>
 
@@ -47,13 +51,12 @@ const optimizedBg = await getImage({ src: indexBg });
             SERVICES.map((item) => (
               <li class="services-item">
                 <span class="services-name">{item.name}</span>
-                <span class="services-separator" aria-hidden="true" />
                 <b class="services-price">{item.price}&nbsp;₽</b>
               </li>
             ))
           }
         </ul>
-        <a class="button button-all" href="#">Посмотреть все</a>
+        <a class="button button-all" href="/catalog/">Посмотреть все</a>
       </section>
 
       <Gallery />
@@ -61,7 +64,7 @@ const optimizedBg = await getImage({ src: indexBg });
 
     <!-- Вторая строка карточек: контакты + запись -->
     <div class="index-columns index-columns--contacts">
-      <section class="contacts">
+      <section class="contacts" id="contacts">
         <h2 class="contacts-title">Контакты</h2>
 
         <h3 class="contacts-subtitle">Барбершоп «Бородинский»</h3>
@@ -85,8 +88,10 @@ const optimizedBg = await getImage({ src: indexBg });
         </dl>
 
         <p class="contacts-buttons">
-          <a class="button" href="#">Как проехать</a>
-          <a class="button button-feedback" href="#">Обратная связь</a>
+          <a class="button" href={SITE.contacts.mapUrl}>Как проехать</a>
+          <span class="button button-feedback" aria-disabled="true" title="Доступно только в макете"
+            >Обратная связь</span
+          >
         </p>
       </section>
 
@@ -99,9 +104,17 @@ const optimizedBg = await getImage({ src: indexBg });
   :global(.main-index) {
     color: #ffffff;
     background-color: #000000;
+    background-image: var(--main-background);
     background-size: 100% auto;
     background-repeat: no-repeat;
     background-position: top center;
+  }
+
+  @media (width >= 1440px) {
+    :global(.main-index) {
+      background-image: var(--main-background-wide);
+      background-size: max(100%, 2040px) auto;
+    }
   }
 
   .logo {
@@ -155,7 +168,7 @@ const optimizedBg = await getImage({ src: indexBg });
   .index-columns {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 32px;
+    margin-bottom: 30px;
     padding: 40px;
     color: #242424;
     background-color: #fbf7f4;
@@ -172,8 +185,16 @@ const optimizedBg = await getImage({ src: indexBg });
     border-right: 1px dashed #595959;
   }
 
+  .index-columns--services {
+    min-height: 409px;
+  }
+
   .index-columns--services::after {
     left: 470px;
+  }
+
+  .index-columns--contacts {
+    min-height: 431px;
   }
 
   .index-columns--contacts::after {
@@ -200,7 +221,7 @@ const optimizedBg = await getImage({ src: indexBg });
 
   .services-list {
     margin: 0;
-    margin-bottom: 30px;
+    margin-bottom: 29px;
     padding: 0;
     font-family: var(--font-family-heading);
     font-size: 20px;
@@ -214,7 +235,10 @@ const optimizedBg = await getImage({ src: indexBg });
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 22px;
+  }
+
+  .services-item + .services-item {
+    margin-top: 22px;
   }
 
   .services-item::before {
@@ -222,7 +246,7 @@ const optimizedBg = await getImage({ src: indexBg });
     order: 2;
     margin-right: 16px;
     margin-left: 16px;
-    border-bottom: 2px dotted rgba(89, 89, 89, 0.5);
+    border-bottom: 2px dotted rgb(89 89 89 / 50%);
     content: "";
   }
 
@@ -230,28 +254,13 @@ const optimizedBg = await getImage({ src: indexBg });
     order: 1;
   }
 
-  .services-separator {
-    display: none;
-  }
-
   .services-price {
     order: 3;
-    font-size: 28px;
+    font-size: 20px;
     line-height: 28px;
     color: #af7842;
     white-space: nowrap;
     word-spacing: 3px;
-  }
-
-  .button-all {
-    display: flex;
-    width: 200px;
-    margin: 0 auto;
-  }
-
-  .index-columns--services {
-    --gallery-width: 390px;
-    --gallery-title-align: left;
   }
 
   /* ── Contacts inside index-columns ── */
@@ -296,7 +305,6 @@ const optimizedBg = await getImage({ src: indexBg });
     color: #242424;
     text-decoration: underline;
     text-transform: uppercase;
-    letter-spacing: -2px;
   }
 
   .contacts-phone:hover {
@@ -310,8 +318,7 @@ const optimizedBg = await getImage({ src: indexBg });
 
   .contacts-schedule-row {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 4px;
     font-size: 14px;
     line-height: 20px;
   }
@@ -321,7 +328,7 @@ const optimizedBg = await getImage({ src: indexBg });
   }
 
   .contacts-schedule-day {
-    font-weight: 400;
+    font-weight: 700;
   }
 
   .contacts-schedule-hours {
@@ -337,14 +344,5 @@ const optimizedBg = await getImage({ src: indexBg });
   .contacts-buttons .button {
     margin-right: 13px;
     margin-bottom: 5px;
-  }
-
-  .index-columns--contacts {
-    --appointment-width: 430px;
-    --appointment-max-width: 430px;
-    --appointment-title-align: left;
-    --appointment-title-color: #242424;
-    --appointment-subtitle-align: left;
-    --appointment-subtitle-color: #595959;
   }
 </style>

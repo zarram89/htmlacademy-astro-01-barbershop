@@ -1,12 +1,9 @@
 ---
 import "@styles/global.css";
 
-import ClientRouter from "astro/components/ClientRouter.astro";
 import Header from "@components/Header.astro";
 import AuthModal from "@components/AuthModal.astro";
-import TelegramIcon from "@components/icons/TelegramIcon.astro";
 import VkIcon from "@components/icons/VkIcon.astro";
-import YandexIcon from "@components/icons/YandexIcon.astro";
 import { SITE } from "@data/site";
 
 export interface Props {
@@ -16,12 +13,10 @@ export interface Props {
   noindex?: boolean;
   /** Показывать логотип в шапке */
   headerLogo?: boolean;
-  /** URL текущей страницы */
-  currentPath?: string;
   /** Дополнительный класс для <main> */
   mainClass?: string;
-  /** Фоновое изображение для <main> (url) */
-  mainBackground?: string;
+  /** Фон главной в обычном и широком десктопных фреймах */
+  mainBackground?: { standard: string; wide: string };
 }
 
 const {
@@ -30,10 +25,11 @@ const {
   image = "/favicon.svg",
   noindex = false,
   headerLogo = false,
-  currentPath = "/",
   mainClass = "",
-  mainBackground = "",
+  mainBackground,
 } = Astro.props;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
 
 <!doctype html>
@@ -53,15 +49,13 @@ const {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, SITE.url).href} />
-    <meta property="og:url" content={SITE.url} />
+    <meta property="og:image" content={new URL(image, pageUrl).href} />
+    <meta property="og:url" content={pageUrl.href} />
+    {!noindex && <link rel="canonical" href={pageUrl.href} />}
 
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-    <ClientRouter />
 
     <!-- Preload fonts -->
     <link
@@ -86,13 +80,17 @@ const {
     <a href="#main-content" class="visually-hidden skip-link"> Перейти к содержимому </a>
 
     <!-- Шапка -->
-    <Header showLogo={headerLogo} currentPath={currentPath} />
+    <Header showLogo={headerLogo} />
 
     <!-- Контент -->
     <main
       id="main-content"
+      tabindex="-1"
       class:list={["main-container", mainClass]}
-      style={mainBackground ? `background-image: url("${mainBackground}")` : undefined}
+      style={mainBackground && {
+        "--main-background": `url("${mainBackground.standard}")`,
+        "--main-background-wide": `url("${mainBackground.wide}")`,
+      }}
     >
       <slot />
     </main>
@@ -115,57 +113,71 @@ const {
               {SITE.contacts.phone}
             </a>
           </address>
-          <a class="footer-contacts-map-link" href="#">Как нас найти?</a>
+          <a class="footer-contacts-map-link" href={SITE.contacts.mapUrl}>Как нас найти?</a>
         </section>
 
         <section class="newsletter">
           <h2 class="page-footer-title">Получайте лучшие предложения</h2>
-          <form class="newsletter-form" action="https://echo.htmlacademy.ru/" method="post">
+          <form class="newsletter-form" aria-describedby="newsletter-note" autocomplete="off">
             <p class="newsletter-email field-group">
               <label class="visually-hidden" for="newsletter-email">Email</label>
               <input
                 class="field"
-                placeholder="email@example.com"
+                placeholder="email@htmlacademy.ru"
                 type="email"
-                name="newsletter-email"
                 id="newsletter-email"
                 required
               />
             </p>
-            <button class="button newsletter-button" type="submit">
-              <svg
-                width="16"
-                height="16"
-                fill="currentColor"
-                aria-hidden="true"
-                focusable="false"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M2.5 7.8C1 8.6 0 9 0 9s15.5-5.2 16-5.5c-.4 2-1.8 9-2 10.2-.2 1-.5 1.3-.9 1.4-.7.1-1.2-.5-1.9-1-.7-.5-3.1-2-4.2-2.8-.6-.4-.9-.4-1.4-.1l-3 1.9c-.5.3-.9.3-1.2-.1l-.7-.7c-.9-.9-1.5-1.4 0-2.3L14.5 4 2.5 7.8z"
-                ></path>
-              </svg>
-              <span class="visually-hidden">Отправить</span>
+            <button class="button newsletter-button" type="submit" disabled>
+              <img src="/images/arrow-tail-right.svg" width="16" height="14" alt="" />
+              <span class="visually-hidden">Проверить адрес</span>
             </button>
           </form>
+          <p class="newsletter-note" id="newsletter-note">
+            Демо подписки. Используйте вымышленный адрес.
+          </p>
+          <p class="newsletter-status" role="status"></p>
         </section>
 
         <section class="footer-social">
           <h2 class="page-footer-title">Давайте дружить</h2>
           <ul class="footer-social-list">
             <li class="footer-social-item">
-              <a class="footer-social-link" href="#" aria-label="Телеграм">
-                <TelegramIcon size={16} />
+              <a
+                class="footer-social-link"
+                href="https://twitter.com/htmlacademy_ru"
+                aria-label="Twitter"
+              >
+                <img src="/images/social-tw.svg" width="16" height="16" alt="" />
               </a>
             </li>
             <li class="footer-social-item">
-              <a class="footer-social-link" href="#" aria-label="ВКонтакте">
+              <a
+                class="footer-social-link"
+                href="https://vk.com/htmlacademy"
+                aria-label="ВКонтакте"
+              >
                 <VkIcon size={16} />
               </a>
             </li>
             <li class="footer-social-item">
-              <a class="footer-social-link" href="#" aria-label="Яндекс">
-                <YandexIcon size={16} />
+              <a
+                class="footer-social-link"
+                href="https://www.facebook.com/htmlacademy"
+                aria-label="Facebook"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9.4 16V8.7h2.5l.4-2.9H9.4V4c0-.8.3-1.4 1.5-1.4h1.5V0h-2.2C8 0 6.5 1.3 6.5 3.8v2H4v2.9h2.5V16z"
+                  ></path>
+                </svg>
               </a>
             </li>
           </ul>
@@ -182,51 +194,34 @@ const {
 </html>
 
 <script>
-  // Newsletter form validation
-  const newsletterForm = document.querySelector(".newsletter-form");
-  if (newsletterForm) {
-    const emailInput = newsletterForm.querySelector("#newsletter-email") as HTMLInputElement | null;
+  const newsletter = document.querySelector<HTMLFormElement>(".newsletter-form");
+  const submit = newsletter?.querySelector<HTMLButtonElement>("button");
+  const status = document.querySelector<HTMLElement>(".newsletter-status");
 
-    if (emailInput) {
-      const errorEl = document.createElement("p");
-      errorEl.className = "newsletter-error";
-      errorEl.setAttribute("aria-live", "polite");
-      emailInput.parentNode?.appendChild(errorEl);
-
-      emailInput.addEventListener("blur", function () {
-        validateEmail(this, errorEl);
-      });
-
-      newsletterForm.addEventListener("submit", function (e: Event) {
-        if (!validateEmail(emailInput, errorEl)) {
-          e.preventDefault();
-        }
-      });
-    }
-
-    function validateEmail(input: HTMLInputElement, errorEl: HTMLElement): boolean {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const message =
-        input.value && !emailRegex.test(input.value) ? "Введите корректный email" : "";
-      errorEl.textContent = message;
-      input.classList.toggle("field--invalid", Boolean(message));
-      return !message;
-    }
+  if (newsletter && submit && status) {
+    newsletter.addEventListener("submit", (event) => {
+      event.preventDefault();
+      newsletter.reset();
+      status.textContent = "Формат адреса верный. Подписка не оформлена.";
+    });
+    newsletter.addEventListener("input", () => {
+      status.textContent = "";
+    });
+    submit.disabled = false;
   }
 </script>
 
 <style>
-  .newsletter-error {
-    margin: 0;
-    margin-top: 4px;
+  .newsletter-note,
+  .newsletter-status {
+    margin-top: 6px;
     font-size: 12px;
+    font-weight: 400;
     line-height: 16px;
-    color: #cc0000;
-    min-height: 16px;
   }
 
-  .field--invalid {
-    border-color: #cc0000;
+  .newsletter-status:empty {
+    margin-top: 0;
   }
 
   .skip-link:focus {
@@ -257,6 +252,7 @@ const {
     display: flex;
     width: 940px;
     margin: 0 auto;
+    min-height: 242px;
     padding: 40px 0;
   }
 
@@ -337,6 +333,7 @@ const {
 
   .newsletter-email {
     flex-grow: 1;
+    min-width: 0;
     margin: 0;
   }
 

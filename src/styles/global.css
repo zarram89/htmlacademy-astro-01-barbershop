@@ -89,6 +89,10 @@ button {
   cursor: pointer;
 }
 
+[aria-disabled="true"] {
+  cursor: default;
+}
+
 .page-container {
   width: 940px;
   margin: 0 auto;
@@ -188,7 +192,7 @@ button {
 }
 
 .field::placeholder {
-  color: #dbdbdb;
+  color: #767676;
   opacity: 1;
 }
 

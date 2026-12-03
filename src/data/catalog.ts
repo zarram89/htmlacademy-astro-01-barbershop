@@ -1,8 +1,16 @@
+import type { ImageMetadata } from "astro";
+import product1 from "@assets/images/catalog/1.jpg";
+import product2 from "@assets/images/catalog/2.jpg";
+import product3 from "@assets/images/catalog/3.jpg";
+import product4 from "@assets/images/catalog/4.jpg";
+import product5 from "@assets/images/catalog/5.jpg";
+import product6 from "@assets/images/catalog/6.jpg";
+
 export interface Product {
   id: string;
   name: string;
   price: number;
-  image: string;
+  image: ImageMetadata;
   category: string;
   manufacturer: string;
 }
@@ -28,7 +36,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-brews",
     name: "Шампунь для мужчин Brews Daily",
     price: 744,
-    image: "/images/catalog/1.jpg",
+    image: product1,
     category: "care-products",
     manufacturer: "bed-head",
   },
@@ -36,7 +44,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-syoss",
     name: "Syoss шампунь Men Power & Strength",
     price: 160,
-    image: "/images/catalog/2.jpg",
+    image: product2,
     category: "care-products",
     manufacturer: "so-intense",
   },
@@ -44,7 +52,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-schauma",
     name: "Schauma шампунь для мужчин «Сила и объём с хмелем»",
     price: 94,
-    image: "/images/catalog/3.jpg",
+    image: product3,
     category: "care-products",
     manufacturer: "sprekenhus",
   },
@@ -52,7 +60,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-nivea",
     name: "Nivea Men шампунь-уход «Экстремальная свежесть с ментолом»",
     price: 173,
-    image: "/images/catalog/4.jpg",
+    image: product4,
     category: "care-products",
     manufacturer: "homme-deep",
   },
@@ -60,7 +68,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-amplifier",
     name: "Шампунь Amplifier Thickening",
     price: 441,
-    image: "/images/catalog/5.jpg",
+    image: product5,
     category: "care-products",
     manufacturer: "firm-store",
   },
@@ -68,7 +76,7 @@ export const PRODUCTS: Product[] = [
     id: "shampoo-american-crew",
     name: "American Crew шампунь Anti-Dandruff",
     price: 904,
-    image: "/images/catalog/6.jpg",
+    image: product6,
     category: "care-products",
     manufacturer: "bed-head",
   },

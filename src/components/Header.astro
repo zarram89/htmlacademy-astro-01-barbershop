@@ -6,11 +6,10 @@ import { SITE_NAVIGATION, USER_NAVIGATION } from "@data/navigation";
 export interface Props {
   /** Показывать логотип в шапке (на внутренних страницах) */
   showLogo?: boolean;
-  /** URL текущей страницы — для подсветки active */
-  currentPath?: string;
 }
 
-const { showLogo = false, currentPath = "/" } = Astro.props;
+const { showLogo = false } = Astro.props;
+const currentPath = Astro.url.pathname;
 ---
 
 <header class="page-header">
@@ -35,15 +34,26 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
       {
         SITE_NAVIGATION.map((item) => (
           <li class="navigation-item">
-            <a
-              href={item.href}
-              class:list={[
-                "navigation-link",
-                { "navigation-link-current": item.current || currentPath === item.href },
-              ]}
-            >
-              {item.label}
-            </a>
+            {item.href ? (
+              <a
+                href={item.href}
+                class:list={[
+                  "navigation-link",
+                  currentPath === item.href && "navigation-link-current",
+                ]}
+                aria-current={currentPath === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <span
+                class="navigation-link"
+                aria-disabled="true"
+                title="Раздел доступен только в макете"
+              >
+                {item.label}
+              </span>
+            )}
           </li>
         ))
       }
@@ -54,47 +64,45 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
       {
         USER_NAVIGATION.map((item) => (
           <li class="navigation-item">
-            <a
-              href={item.href}
-              class:list={["navigation-link", item.mode === "icon-text" && "navigation-link-login"]}
-              aria-label={item.mode === "icon-only" ? item.ariaLabel || item.label : undefined}
-            >
-              {item.icon && <NavIcon name={item.icon} class="navigation-icon" size={16} />}
-
-              {item.mode === "text-only" || item.mode === "icon-text" ? (
-                <span>{item.label}</span>
-              ) : (
-                <span class="visually-hidden">{item.label}</span>
-              )}
-            </a>
-
-            {item.hasPopover && (
-              <div class="popover popover-cart" aria-label="Корзина">
-                <button class="popover-close-button button button-light" type="button">
-                  <CartIcon size={16} />2<span class="visually-hidden">Закрыть</span>
-                </button>
-                <div class="popover-content">
+            {item.hasPopover ? (
+              <details class="cart-preview">
+                <summary class="navigation-link" aria-label="Пример корзины">
+                  <CartIcon size={16} class="navigation-icon" />
+                </summary>
+                <div class="popover">
                   <h2 class="popover-title">Корзина</h2>
                   <ul class="cart-items-list">
                     <li class="cart-item">
                       <p class="cart-item-title">Стрижка машинкой</p>
                       <p class="cart-item-price">800 ₽</p>
-                      <button class="cart-item-button button" type="button">
-                        <NavIcon name="close" size={16} />
-                        <span class="visually-hidden">Удалить из корзины</span>
-                      </button>
                     </li>
                     <li class="cart-item">
                       <p class="cart-item-title">Стрижка усов</p>
                       <p class="cart-item-price">1200 ₽</p>
-                      <button class="cart-item-button button" type="button">
-                        <NavIcon name="close" size={16} />
-                        <span class="visually-hidden">Удалить из корзины</span>
-                      </button>
                     </li>
                   </ul>
                 </div>
-              </div>
+              </details>
+            ) : item.icon === "login" ? (
+              <button
+                class="navigation-link navigation-link-login"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="auth-modal"
+                disabled
+              >
+                <NavIcon name="login" class="navigation-icon" size={16} />
+                {item.label}
+              </button>
+            ) : (
+              <span
+                class="navigation-link"
+                aria-disabled="true"
+                title="Поиск доступен только в макете"
+              >
+                <NavIcon name="search" class="navigation-icon" size={16} />
+                <span class="visually-hidden">{item.label}</span>
+              </span>
             )}
           </li>
         ))
@@ -132,6 +140,7 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
     position: relative;
     display: block;
     padding: 24px 20px;
+    border: 0;
     font-family: "PT Sans Narrow", sans-serif;
     line-height: 22px;
     font-weight: 700;
@@ -142,11 +151,11 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
     text-transform: uppercase;
   }
 
-  .navigation-link:hover {
+  .navigation-link:not([aria-disabled="true"], :disabled):hover {
     background-color: #595959;
   }
 
-  .navigation-link:focus,
+  .navigation-link:focus-visible,
   .navigation-link:active {
     box-shadow: inset 0 0 0 4px #e7e7e7;
     outline: none;
@@ -211,12 +220,11 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
   /* Popover */
   .popover {
     position: absolute;
-    top: 0;
+    top: 100%;
     right: 0;
     z-index: 1;
-    display: none;
     box-sizing: border-box;
-    width: 300px;
+    width: 420px;
     padding: 40px;
     font-family: "PT Sans Narrow", sans-serif;
     color: #242424;
@@ -225,33 +233,13 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
     box-shadow: 0 18px 40px rgb(79 70 60 / 16%);
   }
 
-  .navigation-item:hover .popover,
-  .navigation-item:focus-within .popover {
-    display: block;
+  .cart-preview summary {
+    list-style: none;
+    cursor: pointer;
   }
 
-  .popover-cart {
-    width: 420px;
-  }
-
-  .popover-close-button {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 72px;
-    height: 70px;
-  }
-
-  .popover-cart .popover-close-button {
-    padding-left: 20px;
-  }
-
-  .popover-content {
-    height: 100%;
+  .cart-preview summary::-webkit-details-marker {
+    display: none;
   }
 
   .popover-title {
@@ -269,11 +257,6 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
     margin: 0;
     padding: 0;
     list-style-type: none;
-  }
-
-  .cart-item {
-    display: grid;
-    grid-template-columns: 284px 56px;
   }
 
   .cart-item + .cart-item {
@@ -299,15 +282,5 @@ const { showLogo = false, currentPath = "/" } = Astro.props;
     line-height: 24px;
     font-weight: 700;
     color: #af7842;
-  }
-
-  .cart-item .button {
-    grid-row: 1 / 3;
-    grid-column: 2 / 4;
-  }
-
-  .button-light {
-    color: #242424;
-    background-color: #ffffff;
   }
 </style>
