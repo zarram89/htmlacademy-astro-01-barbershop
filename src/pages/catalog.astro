@@ -25,26 +25,37 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
 
       <!-- Форма фильтрации (левая колонка) -->
       <div class="catalog-filter" aria-describedby="catalog-note">
-        <fieldset class="catalog-filter-group" disabled>
-          <legend class="catalog-filter-title">Цена:</legend>
+        <fieldset class="catalog-filter-group">
+          <legend class="catalog-filter-title">Цена</legend>
 
-          <div class="range">
+          <div class="range" data-price-range>
             <div class="range-scale">
-              <div class="range-bar">
-                <button class="range-toggle toggle-min" type="button">
-                  <span class="visually-hidden">Изменить минимальную цену</span>
-                </button>
-                <button class="range-toggle toggle-max" type="button">
-                  <span class="visually-hidden">Изменить максимальную цену</span>
-                </button>
-              </div>
+              <div class="range-bar"></div>
+              <input
+                class="range-toggle"
+                type="range"
+                min="0"
+                max="1850"
+                step="50"
+                value="50"
+                aria-label="Минимальная цена в рублях"
+              />
+              <input
+                class="range-toggle"
+                type="range"
+                min="0"
+                max="1850"
+                step="50"
+                value="1500"
+                aria-label="Максимальная цена в рублях"
+              />
             </div>
 
             <p class="range-caption">от 50 ₽ до 1500 ₽</p>
           </div>
         </fieldset>
 
-        <fieldset class="catalog-filter-group" disabled>
+        <fieldset class="catalog-filter-group">
           <legend class="catalog-filter-title">Производители</legend>
           <ul class="catalog-filter-list">
             {
@@ -55,7 +66,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
                       class="visually-hidden control-input"
                       type="checkbox"
                       name={m.id}
-                      checked={[0, 1, 2, 5].includes(i)}
+                      checked={[1, 2, 5].includes(i)}
                     />
                     <span class="control-mark" />
                     <span class="control-label">{m.name}</span>
@@ -66,7 +77,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
           </ul>
         </fieldset>
 
-        <fieldset class="catalog-filter-group" disabled>
+        <fieldset class="catalog-filter-group">
           <legend class="catalog-filter-title">Группы товаров</legend>
           <ul class="catalog-filter-list">
             {
@@ -78,7 +89,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
                       type="radio"
                       name="product-group"
                       value={g.id}
-                      checked={i === 0}
+                      checked={i === 1}
                     />
                     <span class="control-mark" />
                     <span class="control-label">{g.name}</span>
@@ -89,7 +100,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
           </ul>
         </fieldset>
 
-        <span class="button catalog-placeholder" aria-disabled="true">Показать</span>
+        <span class="button catalog-placeholder" role="button" aria-disabled="true">Показать</span>
         <p class="catalog-note" id="catalog-note">
           Учебный каталог. Фильтры, сортировка и покупка показаны как элементы макета.
         </p>
@@ -100,10 +111,10 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
         <!-- Сортировка -->
         <div class="sorting-container">
           <div class="select sorting-type">
-            <select class="select-control" aria-label="Сортировка" disabled>
+            <select class="select-control" aria-label="Сортировка">
               {
                 SORT_OPTIONS.map((opt) => (
-                  <option value={opt.value} selected={opt.value === "popular"}>
+                  <option value={opt.value} selected={opt.value === "expensive"}>
                     {opt.label}
                   </option>
                 ))
@@ -111,7 +122,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
             </select>
           </div>
 
-          <span aria-disabled="true" class="card-grid-toggle">
+          <span role="button" aria-disabled="true" class="card-grid-toggle">
             <span class="visually-hidden">Показать список</span>
             <svg
               width="16"
@@ -126,7 +137,11 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
               ></path>
             </svg>
           </span>
-          <span aria-disabled="true" class="card-grid-toggle card-grid-toggle-current">
+          <span
+            role="button"
+            aria-disabled="true"
+            class="card-grid-toggle card-grid-toggle-current"
+          >
             <span class="visually-hidden">Показать карточки</span>
             <svg
               width="16"
@@ -162,7 +177,11 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
                 <div class="product-card-content">
                   <h3 class="product-card-title">{product.name}</h3>
                   <span class="product-card-price">{product.price}&nbsp;₽</span>
-                  <span class="button product-card-button catalog-placeholder" aria-disabled="true">
+                  <span
+                    class="button product-card-button catalog-placeholder"
+                    role="button"
+                    aria-disabled="true"
+                  >
                     Купить
                   </span>
                 </div>
@@ -177,6 +196,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
             <li class="pagination-item">
               <span
                 class="pagination-link pagination-prev pagination-disabled"
+                role="link"
                 aria-disabled="true"
               >
                 <span class="visually-hidden">Предыдущая страница</span>
@@ -187,6 +207,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
                 <li class="pagination-item">
                   <span
                     class:list={["pagination-link", page === 1 && "pagination-current"]}
+                    role="link"
                     aria-current={page === 1 ? "page" : undefined}
                     aria-disabled={page !== 1 ? "true" : undefined}
                   >
@@ -196,18 +217,47 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
               ))
             }
             <li class="pagination-item">
-              <span class="pagination-link pagination-next" aria-disabled="true">
+              <span class="pagination-link pagination-next" role="link" aria-disabled="true">
                 <span class="visually-hidden">Следующая страница</span>
               </span>
             </li>
           </ul>
-          <span class="button pagination-show-more catalog-placeholder" aria-disabled="true"
-            >Показать ещё</span
+          <span
+            class="button pagination-show-more catalog-placeholder"
+            role="button"
+            aria-disabled="true">Показать ещё</span
           >
         </div>
       </div>
     </section>
   </div>
+  <script>
+    const range = document.querySelector<HTMLElement>("[data-price-range]");
+    const [lower, upper] = range?.querySelectorAll<HTMLInputElement>(".range-toggle") ?? [];
+    const caption = range?.querySelector(".range-caption");
+
+    if (range && lower && upper && caption) {
+      const step = Number(lower.step);
+
+      const position = (input: HTMLInputElement) =>
+        `${(input.valueAsNumber / Number(input.max)) * 100}%`;
+      const updateRange = () => {
+        range.style.setProperty("--lower-position", position(lower));
+        range.style.setProperty("--upper-position", position(upper));
+        caption.textContent = `от ${lower.value} ₽ до ${upper.value} ₽`;
+      };
+
+      lower.addEventListener("input", () => {
+        lower.valueAsNumber = Math.min(lower.valueAsNumber, upper.valueAsNumber - step);
+        updateRange();
+      });
+      upper.addEventListener("input", () => {
+        upper.valueAsNumber = Math.max(upper.valueAsNumber, lower.valueAsNumber + step);
+        updateRange();
+      });
+      updateRange();
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -217,7 +267,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   }
 
   .inner-header {
-    margin-bottom: 31px;
+    margin-bottom: 32px;
   }
 
   .inner-header-title {
@@ -235,6 +285,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
     flex-wrap: wrap;
     margin: 0;
     padding: 0;
+    line-height: 22px;
     color: #242424;
     list-style-type: none;
   }
@@ -296,7 +347,6 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   /* Range (Price) */
   .range {
     max-width: 220px;
-    overflow: auto;
     padding-top: 8px;
   }
 
@@ -310,40 +360,71 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
 
   .range-bar {
     position: absolute;
-    top: 0;
-    left: 42px;
-    width: 136px;
-    height: 4px;
-    background-color: #af7842;
+    inset: 0 10px 0 37px;
+    background: linear-gradient(
+      to right,
+      transparent var(--lower-position, 2.7027%),
+      #af7842 var(--lower-position, 2.7027%) var(--upper-position, 81.0811%),
+      transparent var(--upper-position, 81.0811%)
+    );
   }
 
   .range-toggle {
     position: absolute;
+    top: -8px;
+    left: 27px;
+    width: calc(100% - 27px);
+    height: 20px;
+    appearance: none;
+    margin: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .range-toggle::-webkit-slider-thumb {
+    appearance: none;
     width: 20px;
     height: 20px;
     background: #ffffff;
     border: 2px solid #242424;
     border-radius: 50%;
     cursor: pointer;
+    pointer-events: auto;
   }
 
-  .range-toggle:hover {
+  .range-toggle::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    background: #ffffff;
+    border: 2px solid #242424;
+    border-radius: 50%;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .range-toggle:hover::-webkit-slider-thumb,
+  .range-toggle:active::-webkit-slider-thumb {
     background-color: #dbb590;
   }
 
-  .range-toggle:active,
-  .range-toggle:focus {
-    outline: 3px solid #dbb590;
+  .range-toggle:hover::-moz-range-thumb,
+  .range-toggle:active::-moz-range-thumb {
+    background-color: #dbb590;
   }
 
-  .toggle-min {
-    top: -8px;
-    left: -10px;
+  .range-toggle:focus-visible {
+    outline: none;
   }
 
-  .toggle-max {
-    top: -8px;
-    right: -10px;
+  .range-toggle:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid #814b18;
+    outline-offset: 2px;
+  }
+
+  .range-toggle:focus-visible::-moz-range-thumb {
+    outline: 2px solid #814b18;
+    outline-offset: 2px;
   }
 
   .range-caption {
@@ -352,40 +433,40 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   }
 
   .control {
-    position: relative;
-    display: block;
-    padding-left: 36px;
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 16px;
     line-height: 22px;
   }
 
   .control-mark {
-    position: absolute;
-    top: 2px;
-    left: 0;
-    width: 16px;
-    height: 16px;
+    display: grid;
+    grid-template: 1fr / 1fr;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
     border: 2px solid #242424;
-  }
-
-  .control-input:focus ~ .control-mark,
-  .control-input:active ~ .control-mark {
-    border-color: #af7842;
   }
 
   .control:hover .control-mark {
     border-color: #814b18;
   }
 
-  .control-input:disabled + .control-mark {
-    border-color: #242424;
+  .control:active .control-mark {
+    border-color: #af7842;
+  }
+
+  .control-input:focus-visible + .control-mark {
+    outline: 2px solid #814b18;
+    outline-offset: 2px;
   }
 
   /* Checkbox — checked state (галочка «X») */
   .control-input[type="checkbox"]:checked + .control-mark::before,
   .control-input[type="checkbox"]:checked + .control-mark::after {
-    position: absolute;
-    top: 7px;
-    left: 2px;
+    grid-area: 1 / 1;
     width: 12px;
     height: 2px;
     background-color: #242424;
@@ -406,9 +487,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   }
 
   .control-input[type="radio"]:checked + .control-mark::before {
-    position: absolute;
-    top: 4px;
-    left: 4px;
+    grid-area: 1 / 1;
     width: 8px;
     height: 8px;
     background-color: #242424;
@@ -461,6 +540,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
     padding-right: 48px;
     font: inherit;
     font-weight: 700;
+    color: #242424;
     background-color: #ffffff;
     border: 2px solid #242424;
     background-image: url("/images/select-arrow.svg");
@@ -525,7 +605,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   /* ── Сетка товаров ── */
   .product-list {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0;
     margin-bottom: 24px;
     padding: 0;
@@ -538,6 +618,12 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
     min-height: 401px;
     flex-direction: column;
     background-color: #ffffff;
+  }
+
+  .sorting-container,
+  .product-card,
+  .pagination-container {
+    box-shadow: 0 4px 8px rgb(79 70 60 / 16%);
   }
 
   .product-card-image-link {
@@ -558,7 +644,8 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   }
 
   .product-card-title {
-    margin: 0 0 4px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
     font-size: 16px;
     font-weight: 700;
     color: #000000;
@@ -566,6 +653,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
 
   .product-card-price {
     margin-bottom: 16px;
+    font-family: var(--font-family-heading);
     font-size: 24px;
     line-height: 29px;
     font-weight: 700;
@@ -581,6 +669,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
   .pagination-container {
     display: flex;
     padding: 16px;
+    padding-left: 17px;
     background-color: #ffffff;
   }
 
@@ -624,23 +713,18 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
     background-color: #ffffff;
   }
 
-  .pagination-prev {
+  .pagination-prev,
+  .pagination-next {
+    width: 56px;
+    padding: 0;
     background-image: url("/images/arrow-right.svg");
-    background-position: 20px center;
+    background-position: center;
     background-size: 16px 16px;
     background-repeat: no-repeat;
-    padding-left: 40px;
-    padding-right: 18px;
-    transform: rotate(180deg);
   }
 
-  .pagination-next {
-    background-image: url("/images/arrow-right.svg");
-    background-position: 20px center;
-    background-size: 16px 16px;
-    background-repeat: no-repeat;
-    padding-left: 40px;
-    padding-right: 18px;
+  .pagination-prev {
+    transform: rotate(180deg);
   }
 
   .pagination-disabled {
@@ -649,7 +733,7 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
 
   .pagination-show-more {
     margin-left: auto;
-    max-width: 170px;
+    width: 155px;
   }
 
   .catalog-note {
@@ -662,16 +746,11 @@ import { PRODUCTS, MANUFACTURERS, PRODUCT_GROUPS, SORT_OPTIONS } from "@data/cat
 
   .catalog-placeholder,
   .card-grid-toggle,
-  .pagination-link,
-  .select-control:disabled {
+  .pagination-link {
     cursor: default;
   }
 
   .catalog-placeholder {
     pointer-events: none;
-  }
-
-  .select-control:disabled {
-    opacity: 1;
   }
 </style>

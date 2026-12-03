@@ -89,8 +89,11 @@ const optimizedBg = await getImage({ src: indexBg });
 
         <p class="contacts-buttons">
           <a class="button" href={SITE.contacts.mapUrl}>Как проехать</a>
-          <span class="button button-feedback" aria-disabled="true" title="Доступно только в макете"
-            >Обратная связь</span
+          <span
+            class="button button-feedback"
+            role="button"
+            aria-disabled="true"
+            title="Доступно только в макете">Обратная связь</span
           >
         </p>
       </section>

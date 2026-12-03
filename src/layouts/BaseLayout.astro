@@ -3,7 +3,6 @@ import "@styles/global.css";
 
 import Header from "@components/Header.astro";
 import AuthModal from "@components/AuthModal.astro";
-import VkIcon from "@components/icons/VkIcon.astro";
 import { SITE } from "@data/site";
 
 export interface Props {
@@ -149,7 +148,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
                 href="https://twitter.com/htmlacademy_ru"
                 aria-label="Twitter"
               >
-                <img src="/images/social-tw.svg" width="16" height="16" alt="" />
+                <img src="/images/social-tw.svg" width="16" height="13" alt="" />
               </a>
             </li>
             <li class="footer-social-item">
@@ -158,7 +157,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
                 href="https://vk.com/htmlacademy"
                 aria-label="ВКонтакте"
               >
-                <VkIcon size={16} />
+                <img src="/images/social-vk.svg" width="16" height="10" alt="" />
               </a>
             </li>
             <li class="footer-social-item">
@@ -167,17 +166,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
                 href="https://www.facebook.com/htmlacademy"
                 aria-label="Facebook"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9.4 16V8.7h2.5l.4-2.9H9.4V4c0-.8.3-1.4 1.5-1.4h1.5V0h-2.2C8 0 6.5 1.3 6.5 3.8v2H4v2.9h2.5V16z"
-                  ></path>
-                </svg>
+                <img src="/images/social-facebook.svg" width="16" height="16" alt="" />
               </a>
             </li>
           </ul>
@@ -354,22 +343,14 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 
   .footer-social-list {
     display: flex;
-    flex-wrap: wrap;
-    margin: 0;
-    margin-bottom: 28px;
+    gap: 8px;
+    margin: 0 0 36px;
     padding: 0;
     list-style-type: none;
   }
 
   .footer-social-item {
     width: 56px;
-    height: 44px;
-    margin-right: 8px;
-    margin-bottom: 8px;
-  }
-
-  .footer-social-item:nth-child(3n) {
-    margin-right: 0;
   }
 
   .footer-social-link {
@@ -387,7 +368,8 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     background-color: #814b18;
   }
 
-  .footer-social-link:focus {
+  .footer-social-link:focus-visible,
+  .footer-social-link:active {
     outline: 2px solid #dbb590;
     background-color: #4e2e0e;
   }

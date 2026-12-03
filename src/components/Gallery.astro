@@ -78,12 +78,20 @@ import { GALLERY_IMAGES } from "@data/gallery";
     function updateControls() {
       if (!previous || !next) return;
       const selected = embla.selectedScrollSnap();
-      previous.disabled = !embla.canScrollPrev();
-      next.disabled = !embla.canScrollNext();
+      const canGoBack = embla.canScrollPrev();
+      const canGoForward = embla.canScrollNext();
       dots.forEach((dot, index) => {
         dot.classList.toggle("slider__dot--active", index === selected);
         dot.setAttribute("aria-pressed", String(index === selected));
       });
+      if (
+        (previous === document.activeElement && !canGoBack) ||
+        (next === document.activeElement && !canGoForward)
+      ) {
+        dots[selected]?.focus({ preventScroll: true });
+      }
+      previous.disabled = !canGoBack;
+      next.disabled = !canGoForward;
     }
 
     previous.addEventListener("click", () => embla.scrollPrev());

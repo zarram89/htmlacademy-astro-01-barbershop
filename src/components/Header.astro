@@ -48,6 +48,7 @@ const currentPath = Astro.url.pathname;
             ) : (
               <span
                 class="navigation-link"
+                role="link"
                 aria-disabled="true"
                 title="Раздел доступен только в макете"
               >
@@ -68,35 +69,66 @@ const currentPath = Astro.url.pathname;
               <details class="cart-preview">
                 <summary class="navigation-link" aria-label="Пример корзины">
                   <CartIcon size={16} class="navigation-icon" />
+                  <span class="cart-count" aria-hidden="true">
+                    2
+                  </span>
                 </summary>
                 <div class="popover">
                   <h2 class="popover-title">Корзина</h2>
                   <ul class="cart-items-list">
                     <li class="cart-item">
-                      <p class="cart-item-title">Стрижка машинкой</p>
-                      <p class="cart-item-price">800 ₽</p>
+                      <div class="cart-item-description">
+                        <p class="cart-item-title">Стрижка машинкой</p>
+                        <p class="cart-item-price">800 ₽</p>
+                      </div>
+                      <span
+                        class="cart-item-remove"
+                        role="button"
+                        aria-disabled="true"
+                        aria-label="Удалить стрижку машинкой"
+                      >
+                        <img src="/images/cart-remove.svg" width="16" height="16" alt="" />
+                      </span>
                     </li>
                     <li class="cart-item">
-                      <p class="cart-item-title">Стрижка усов</p>
-                      <p class="cart-item-price">1200 ₽</p>
+                      <div class="cart-item-description">
+                        <p class="cart-item-title">Стрижка усов</p>
+                        <p class="cart-item-price">1200 ₽</p>
+                      </div>
+                      <span
+                        class="cart-item-remove"
+                        role="button"
+                        aria-disabled="true"
+                        aria-label="Удалить стрижку усов"
+                      >
+                        <img src="/images/cart-remove.svg" width="16" height="16" alt="" />
+                      </span>
                     </li>
                   </ul>
                 </div>
               </details>
             ) : item.icon === "login" ? (
               <button
-                class="navigation-link navigation-link-login"
+                class:list={["navigation-link", !showLogo && "navigation-link-login"]}
                 type="button"
+                aria-label={showLogo ? item.label : undefined}
                 aria-haspopup="dialog"
                 aria-controls="auth-modal"
                 disabled
               >
-                <NavIcon name="login" class="navigation-icon" size={16} />
-                {item.label}
+                {showLogo ? (
+                  <img src="/images/user.svg" width="12" height="14" alt="" />
+                ) : (
+                  <>
+                    <NavIcon name="login" class="navigation-icon" size={16} />
+                    {item.label}
+                  </>
+                )}
               </button>
             ) : (
               <span
-                class="navigation-link"
+                class="navigation-link navigation-link-search"
+                role="button"
                 aria-disabled="true"
                 title="Поиск доступен только в макете"
               >
@@ -125,8 +157,6 @@ const currentPath = Astro.url.pathname;
 
   .navigation-list {
     display: flex;
-    flex-wrap: wrap;
-    width: 400px;
     margin: 0;
     padding: 0;
     list-style-type: none;
@@ -134,14 +164,19 @@ const currentPath = Astro.url.pathname;
 
   .navigation-item {
     position: relative;
+    display: flex;
   }
 
   .navigation-link {
     position: relative;
-    display: block;
-    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+    padding: 0 20px;
     border: 0;
     font-family: "PT Sans Narrow", sans-serif;
+    font-size: 16px;
     line-height: 22px;
     font-weight: 700;
     text-align: center;
@@ -151,7 +186,8 @@ const currentPath = Astro.url.pathname;
     text-transform: uppercase;
   }
 
-  .navigation-link:not([aria-disabled="true"], :disabled):hover {
+  .navigation-link:not([aria-disabled="true"], :disabled):hover,
+  .navigation-link-search:hover {
     background-color: #595959;
   }
 
@@ -172,16 +208,18 @@ const currentPath = Astro.url.pathname;
   }
 
   :global(.navigation-icon) {
-    fill: #dbdbdb;
+    flex: none;
+    fill: #bdbdbd;
   }
 
-  :global(.navigation-link:hover .navigation-icon) {
+  .navigation-link:not([aria-disabled="true"], :disabled):hover :global(.navigation-icon),
+  .navigation-link:focus-visible :global(.navigation-icon),
+  .navigation-link:active :global(.navigation-icon) {
+    fill: #ffffff;
+  }
+
+  .navigation-link-search:hover :global(.navigation-icon) {
     fill: #242424;
-  }
-
-  :global(.navigation-link:focus .navigation-icon),
-  :global(.navigation-link:active .navigation-icon) {
-    fill: #dbdbdb;
   }
 
   .navigation-logo {
@@ -192,35 +230,21 @@ const currentPath = Astro.url.pathname;
   }
 
   .navigation-user {
-    width: auto;
     margin-left: auto;
-    max-width: 280px;
   }
 
   .navigation-user .navigation-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 16px;
-    min-height: 22px;
+    min-width: 56px;
   }
 
   .navigation-link-login {
-    justify-content: flex-start;
-    padding-left: 44px;
-  }
-
-  :global(.navigation-link-login .navigation-icon) {
-    position: absolute;
-    right: auto;
-    left: 20px;
-    margin: auto 0;
+    gap: 8px;
   }
 
   /* Popover */
   .popover {
     position: absolute;
-    top: 100%;
+    top: 0;
     right: 0;
     z-index: 1;
     box-sizing: border-box;
@@ -229,7 +253,6 @@ const currentPath = Astro.url.pathname;
     font-family: "PT Sans Narrow", sans-serif;
     color: #242424;
     background-color: #ffffff;
-    min-height: 186px;
     box-shadow: 0 18px 40px rgb(79 70 60 / 16%);
   }
 
@@ -240,6 +263,30 @@ const currentPath = Astro.url.pathname;
 
   .cart-preview summary::-webkit-details-marker {
     display: none;
+  }
+
+  .cart-count {
+    display: none;
+  }
+
+  .cart-preview[open] summary {
+    z-index: 2;
+    gap: 8px;
+    padding-inline: 8px;
+    color: #242424;
+    background-color: #ffffff;
+  }
+
+  .cart-preview[open] summary:focus-visible {
+    box-shadow: inset 0 0 0 4px #595959;
+  }
+
+  .cart-preview[open] summary :global(.navigation-icon) {
+    fill: #242424;
+  }
+
+  .cart-preview[open] .cart-count {
+    display: block;
   }
 
   .popover-title {
@@ -259,10 +306,35 @@ const currentPath = Astro.url.pathname;
     list-style-type: none;
   }
 
+  .cart-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 40px;
+  }
+
   .cart-item + .cart-item {
     margin-top: 24px;
-    padding-top: 24px;
-    border-top: 1px dashed #595959;
+    row-gap: 24px;
+  }
+
+  .cart-item + .cart-item::before {
+    grid-column: 1;
+    content: "";
+    border-top: 1px dotted #595959;
+  }
+
+  .cart-item + .cart-item .cart-item-description,
+  .cart-item + .cart-item .cart-item-remove {
+    grid-row: 2;
+  }
+
+  .cart-item-remove {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 56px;
+    height: 44px;
+    background-color: #000000;
   }
 
   .cart-item-title {
@@ -273,6 +345,7 @@ const currentPath = Astro.url.pathname;
     font-weight: 700;
     color: #242424;
     text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .cart-item-price {
@@ -281,6 +354,6 @@ const currentPath = Astro.url.pathname;
     font-size: 16px;
     line-height: 24px;
     font-weight: 700;
-    color: #af7842;
+    color: #814b18;
   }
 </style>
